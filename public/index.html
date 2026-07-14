@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeskAI | Customer Support Portal</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="flex-center">
+
+  <div class="glass-container auth-box fade-in">
+    <div class="header-logo">
+      <div class="logo-icon">▲</div>
+      <h1>Desk<span>AI</span></h1>
+    </div>
+    
+    <h2>Submit a Support Request</h2>
+    <p class="subtitle">Tell us what you're experiencing, and our AI assistant will analyze and route your ticket instantly.</p>
+
+    <form id="ticketForm">
+      <div class="input-group">
+        <label for="email">Your Email Address</label>
+        <input type="email" id="email" placeholder="e.g. you@company.com" required>
+      </div>
+
+      <div class="input-group">
+        <label for="message">Describe the Issue</label>
+        <textarea id="message" rows="6" placeholder="Please provide details (e.g. payment issue, login errors, bugs)..." required></textarea>
+      </div>
+
+      <button type="submit" id="submitBtn" class="btn-primary">
+        <span>Submit Request</span>
+        <div class="spinner hidden" id="spinner"></div>
+      </button>
+    </form>
+
+    <div id="successCard" class="success-card hidden">
+      <div class="success-icon">✓</div>
+      <h3>Ticket Submitted Successfully!</h3>
+      <p>Our backend AI has analyzed your request and created a ticket.</p>
+      
+      <div class="ai-tags-preview">
+        <div><strong>Assigned Category:</strong> <span id="previewCategory">Billing</span></div>
+        <div><strong>Urgency:</strong> <span id="previewUrgency" class="tag tag-high">High</span></div>
+      </div>
+      
+      <button class="btn-secondary" onclick="resetForm()">Submit Another Ticket</button>
+    </div>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="login.html" class="portal-link">Are you an Agent? Go to Agent Portal →</a>
+  </div>
+
+  <script>
+    const ticketForm = document.getElementById('ticketForm');
+    const submitBtn = document.getElementById('submitBtn');
+    const spinner = document.getElementById('spinner');
+    const successCard = document.getElementById('successCard');
+    
+    ticketForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      
+      // Show loading spinner
+      submitBtn.disabled = true;
+      spinner.classList.remove('hidden');
+      
+      const email = document.getElementById('email').value;
+      const message = document.getElementById('message').value;
+
+      try {
+        const response = await fetch('/api/tickets', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ email, message })
+        });
+        
+        const data = await response.json();
+        
+        if (data.success) {
+          // Hide form, show success screen
+          ticketForm.classList.add('hidden');
+          successCard.classList.remove('hidden');
+          
+          document.getElementById('previewCategory').textContent = data.ticket.category;
+          const urgencySpan = document.getElementById('previewUrgency');
+          urgencySpan.textContent = data.ticket.urgency;
+          
+          // Style priority tag dynamically
+          urgencySpan.className = 'tag';
+          if (data.ticket.urgency === 'High') urgencySpan.classList.add('tag-high');
+          else if (data.ticket.urgency === 'Medium') urgencySpan.classList.add('tag-med');
+          else urgencySpan.classList.add('tag-low');
+        } else {
+          alert('Error: ' + data.error);
+        }
+      } catch (err) {
+        console.error(err);
+        alert('Server error occurred while submitting ticket.');
+      } finally {
+        submitBtn.disabled = false;
+        spinner.classList.add('hidden');
+      }
+    });
+
+    function resetForm() {
+      ticketForm.reset();
+      ticketForm.classList.remove('hidden');
+      successCard.classList.add('hidden');
+    }
+  </script>
+</body>
+</html>

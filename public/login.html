@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeskAI | Agent Sign In</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="flex-center">
+
+  <div class="glass-container auth-box fade-in">
+    <div class="header-logo">
+      <div class="logo-icon">▲</div>
+      <h1>Desk<span>AI</span></h1>
+    </div>
+    
+    <h2>Agent Workspace Portal</h2>
+    <p class="subtitle font-small">Please authenticate to review system-generated AI support drafts.</p>
+
+    <div class="demo-badge">
+      <strong>Demo Credentials:</strong><br>
+      Username: <code id="copyUser">admin</code> | Password: <code id="copyPass">password123</code>
+    </div>
+
+    <form id="loginForm">
+      <div class="input-group">
+        <label for="username">Agent Username</label>
+        <input type="text" id="username" placeholder="Enter username" required value="admin">
+      </div>
+
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="Enter password" required value="password123">
+      </div>
+
+      <div class="error-message hidden" id="loginError">Invalid username or password.</div>
+
+      <button type="submit" class="btn-primary">
+        <span>Sign In to Workspace</span>
+      </button>
+    </form>
+  </div>
+
+  <div class="bottom-nav">
+    <a href="index.html" class="portal-link">← Return to Customer Portal</a>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const loginError = document.getElementById('loginError');
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      loginError.classList.add('hidden');
+
+      const username = document.getElementById('username').value;
+      const password = document.getElementById('password').value;
+
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await response.json();
+
+        if (response.ok && data.success) {
+          // Store dummy session marker in local storage
+          localStorage.setItem('deskai_authenticated', 'true');
+          localStorage.setItem('deskai_user', data.user);
+          // Redirect to the dashboard
+          window.location.href = 'dashboard.html';
+        } else {
+          loginError.classList.remove('hidden');
+          loginError.textContent = data.error || 'Authentication failed.';
+        }
+      } catch (err) {
+        console.error(err);
+        loginError.classList.remove('hidden');
+        loginError.textContent = 'Server connection error.';
+      }
+    });
+  </script>
+</body>
+</html>

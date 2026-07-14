@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DeskAI | Agent Workspace</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+<body class="dashboard-body">
+
+  <!-- Security Authentication Gate -->
+  <script>
+    if (localStorage.getItem('deskai_authenticated') !== 'true') {
+      window.location.href = 'login.html';
+    }
+  </script>
+
+  <div class="dashboard-container">
+    
+    <!-- LEFT PANEL: TICKETS SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="header-logo">
+          <div class="logo-icon">▲</div>
+          <h1>Desk<span>AI</span></h1>
+        </div>
+        <div class="agent-profile">
+          <span class="online-indicator"></span>
+          <span class="agent-name" id="agentName">Agent Portal</span>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span class="stat-num" id="totalTicketsCount">0</span>
+          <span class="stat-label">Total</span>
+        </div>
+        <div class="stat-card">
+          <span class="stat-num color-high" id="highUrgencyCount">0</span>
+          <span class="stat-label">Urgent</span>
+        </div>
+      </div>
+
+      <div class="ticket-list-section">
+        <h3>Inbox Queue</h3>
+        <div class="search-box">
+          <input type="text" id="searchBar" placeholder="Search by email..." oninput="filterTickets()">
+        </div>
+        <div class="ticket-list" id="ticketList">
+          <!-- Dynamically populated -->
+          <div class="loading-placeholder">Loading tickets...</div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button onclick="logout()" class="btn-logout">Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- RIGHT PANEL: WORKSPACE / READER -->
+    <main class="workspace-area">
+      <!-- Empty state if no ticket is selected -->
+      <div id="emptyWorkspace" class="empty-state">
+        <div class="empty-icon">✉</div>
+        <h2>Select a Ticket to Review</h2>
+        <p>Choose an incoming customer request from the inbox queue to view AI-generated drafts, prioritize department routing, and send resolutions.</p>
+      </div>
+
+      <!-- Ticket detail workspace -->
+      <div id="activeWorkspace" class="ticket-workspace hidden">
+        <header class="ticket-header">
+          <div class="ticket-meta">
+            <span class="ticket-id" id="displayTicketId">#0</span>
+            <span class="ticket-status-badge open-badge" id="displayStatus">OPEN</span>
+            <h2 id="displayEmail">customer@email.com</h2>
+            <span class="ticket-date" id="displayDate">July 13, 2026</span>
+          </div>
+        </header>
+
+        <section class="workspace-grid">
+          
+          <!-- Column 1: Customer request and metadata tags -->
+          <div class="workspace-col-left">
+            <div class="card card-msg">
+              <h3>Original Customer Message</h3>
+              <div class="message-bubble" id="displayMessage">
+                I have been trying to log in but it tells me access denied.
+              </div>
+            </div>
+
+            <div class="card card-tags">
+              <h3>AI Classification Metadata</h3>
+              <div class="tag-row">
+                <div class="tag-box">
+                  <span class="box-label">Predicted Department</span>
+                  <span class="box-value" id="displayCategory">Account Access</span>
+                </div>
+                <div class="tag-box">
+                  <span class="box-label">Urgency Score</span>
+                  <span class="box-value" id="displayUrgency">High</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 2: AI Response Draft and Actions -->
+          <div class="workspace-col-right">
+            <div class="card card-draft flex-grow">
+              <div class="draft-header">
+                <h3>AI Suggested Response</h3>
+                <span class="draft-badge">AI Drafted</span>
+              </div>
+              <p class="instruction-text">Review and edit the email response before sending it to the client.</p>
+              
+              <textarea id="draftTextarea" class="draft-editor" rows="12"></textarea>
+              
+              <div class="draft-actions" id="draftActionContainer">
+                <button onclick="resolveTicket()" class="btn-primary btn-resolve" id="sendBtn">
+                  <span>Approve & Send Resolution</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+        </section>
+      </div>
+    </main>
+
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
